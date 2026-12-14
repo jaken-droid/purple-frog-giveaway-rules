@@ -35,7 +35,9 @@ header p{margin:0 auto;max-width:34em;color:var(--soft)}
 .nopurchase{display:block;text-align:center;background:var(--lime);color:var(--pd);font-weight:800;font-size:18px;border-radius:12px;padding:10px;margin:12px 0 0;text-transform:uppercase;letter-spacing:.03em}
 label{display:block;font-weight:700;margin:14px 0 6px}
 input[type=text]{width:100%;min-height:52px;font-size:18px;padding:10px 14px;border:2px solid #c9b5e6;border-radius:12px;font-family:inherit;color:var(--ink);background:#fff}
-input[type=text]:focus,button:focus-visible,summary:focus-visible,textarea:focus{outline:3px solid var(--pl);outline-offset:2px}
+input[type=text]:focus{outline:3px solid var(--pl);outline-offset:2px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--pl);outline-offset:2px}
+button,summary,.chip,.btn{touch-action:manipulation;-webkit-tap-highlight-color:rgba(120,72,180,.25)}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 0}
 .chip{min-height:52px;padding:8px 16px;border-radius:99px;border:2px solid #c9b5e6;background:#f6f0fd;color:var(--p);font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .chip .dot{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
@@ -44,7 +46,6 @@ input[type=text]:focus,button:focus-visible,summary:focus-visible,textarea:focus
 .btn:hover{background:var(--pl)}
 .btn[disabled]{background:#aaa;cursor:not-allowed}
 .btn.sec{background:#fff;color:var(--p);border:2px solid var(--p);font-size:19px}
-.btn.danger{background:#fff;color:#a01818;border:2px solid #a01818;font-size:19px}
 .msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:600;display:none}
 .msg.show{display:block}.msg.ok{background:#e5f7c6;color:#25400a}.msg.err{background:#ffe0e0;color:#7a1010}.msg.info{background:#efe6fb;color:var(--pd)}
 .small{font-size:14px;color:#5c4a78}
@@ -65,11 +66,6 @@ input[type=text]:focus,button:focus-visible,summary:focus-visible,textarea:focus
 .rules li{margin:9px 0}
 .optional{margin:12px 2px 0;font-size:15px;color:#4a3a66}
 .optional b{color:var(--p)}
-details.admin{background:#f4eefb;border-radius:14px;margin:14px 0;border:1px solid #d6c4ee}
-details.admin summary{min-height:56px;display:flex;align-items:center;padding:0 16px;font-weight:700;color:var(--p);cursor:pointer;font-size:18px}
-details.admin .in{padding:0 16px 16px}
-textarea{width:100%;min-height:170px;font-size:16px;padding:10px 12px;border:2px solid #c9b5e6;border-radius:12px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
-.note{background:#fff6d6;border:1px solid #e6cf72;color:#4a3d05;border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 10px}
 footer{text-align:center;color:var(--soft);font-size:15px;padding:10px 6px}
 footer a{color:var(--lime);font-weight:700}
 footer .ph{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:30px;color:#fff;font-weight:700;display:block;text-decoration:none}
@@ -86,10 +82,11 @@ footer .ph{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:30px;co
 </header>
 
 <section class="card dark progress" aria-live="polite">
-  <div class="num"><span id="count">0</span> <small>of 100 entered</small></div>
+  <div class="num"><span id="count">–</span> <small>of 100 entered</small></div>
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="barfill"></i></div>
   <div class="small" style="margin-bottom:4px">Counted from Facebook comments.</div>
-  <div id="status" class="small">Contest is open.</div>
+  <div id="status" class="small">Checking the latest count…</div>
+  <div id="updated" class="small"></div>
   <p class="hope">We're hoping to have a winner by Sunday, December 20, 2026! The contest officially ends when 100 different people have entered.</p>
 </section>
 
@@ -113,6 +110,8 @@ footer .ph{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:30px;co
   <h2>How to Enter</h2>
   <p style="margin:0 0 6px;font-size:19px"><b>Comment your favorite color on our Facebook giveaway post.</b> That is the only way to enter. No purchase necessary, no follow or share required.</p>
   <span class="nopurchase">No purchase necessary</span>
+  <!-- SWAP THIS LINK: replace the href below with the full web address of the Facebook giveaway post (see SETUP.md, "Swap the Facebook post link"). -->
+  <span class="btn" id="fbpost" aria-disabled="true" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;opacity:.6;cursor:default">Facebook post link coming soon</span>
   <hr style="border:0;border-top:1px solid #e3d6f3;margin:18px 0 6px">
   <form id="form" autocomplete="off" novalidate>
     <label for="color">Just for fun: pick your favorite color</label>
@@ -127,9 +126,9 @@ footer .ph{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:30px;co
 
 <section class="card">
   <h2>Favorite Colors So Far</h2>
-  <p class="small" style="margin:0 0 4px">Facebook commenters added by the owner, plus fun picks made on this device.</p>
+  <p class="small" style="margin:0 0 4px">Fun picks made on this device. These are never counted as giveaway entries.</p>
   <ul class="tally" id="tally"></ul>
-  <p class="small" id="tallyEmpty" style="margin:0">No colors yet. Be the first to pick one!</p>
+  <p class="small" id="tallyEmpty" style="margin:0">No colors yet. Pick one above!</p>
 </section>
 
 <section class="card" id="rules">
@@ -151,18 +150,6 @@ footer .ph{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:30px;co
   <p class="optional"><b>Optional, not part of the contest:</b> follow and share to help Purple Frog grow!</p>
 </section>
 
-<details class="admin" id="admin">
-  <summary>Run the drawing (owner)</summary>
-  <div class="in">
-    <p class="note"><b>Heads up:</b> this page is a static file with no server. Facebook comments are not collected automatically, and color picks made on other people's phones never reach this device. Everything here saves only on this device (in this browser) unless you paste it below.</p>
-    <label for="paste">Paste the Facebook commenters, one per line: "Name - color" or "Name, color"</label>
-    <textarea id="paste" spellcheck="false" placeholder="Jane Smith - blue&#10;Bob Jones, red&#10;Amy Lee - whatever I love"></textarea>
-    <button class="btn" type="button" id="addPaste">Add pasted list &amp; tally</button>
-    <div class="msg" id="adminMsg" role="status"></div>
-    <p class="small">Lines are read in order and merged with entries already on this device. Duplicate names (ignoring capitals, spacing and accents) are skipped. The drawing runs automatically the moment the 100th different commenter is added; any lines after that are ignored.</p>
-    <button class="btn danger" type="button" id="reset">Reset everything on this device</button>
-  </div>
-</details>
 
 <footer>
   <a class="ph" href="tel:+18127784669">(812) 778-4669</a>
@@ -175,47 +162,31 @@ footer .ph{font-family:"Barlow Condensed",system-ui,sans-serif;font-size:30px;co
 <script>
 (function(){
 "use strict";
-var GOAL=100, KEY="pfr_gutter_giveaway_v1", mem=null;
+var GOAL=100, REFRESH_MS=60000, KEY="pfr_gutter_giveaway_fun_pick_v2", mem=null;
+// Where the live count comes from. The first address is this site's own data/count.json;
+// the second is a backup copy straight from GitHub in case the first can't be reached.
+var DATA_URLS=["data/count.json","https://raw.githubusercontent.com/jaken-droid/purple-frog-giveaway-rules/main/data/count.json"];
 function $(id){return document.getElementById(id)}
-function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&Array.isArray(o.entries))return o}}catch(e){if(mem)return mem}return {entries:[],winner:null,pick:null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){mem=state}}
-var state=load();
+function loadPick(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&o.color)return o}}catch(e){if(mem)return mem}return null}
+function savePick(){try{localStorage.setItem(KEY,JSON.stringify(pick))}catch(e){mem=pick}}
+var pick=loadPick(), data=null, lastOk=null, loadFailed=false;
 
-function normName(s){
-  var t=String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
-  return t||String(s).toLowerCase().replace(/\s+/g," ").trim();
-}
 function normColor(s){
   return String(s).replace(/\s+/g," ").trim().toLowerCase().replace(/[.!?\s]+$/,"").slice(0,40);
 }
 function titleCase(s){return s.replace(/(^|[\s-])([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
-
-function secureInt(n){
-  var buf=new Uint32Array(1), lim=Math.floor(4294967296/n)*n;
-  do{crypto.getRandomValues(buf)}while(buf[0]>=lim);
-  return buf[0]%n;
-}
-function draw(){
-  var idx=secureInt(state.entries.length), w=state.entries[idx], d=new Date();
-  state.winner={name:w.name,color:w.color,key:w.key,drawnAt:d.toISOString(),pool:state.entries.length,index:idx};
-}
-// returns "added" | "dup" | "closed" | "invalid"
-function addEntry(name,color,src){
-  if(state.winner||state.entries.length>=GOAL) return "closed";
-  name=String(name).replace(/\s+/g," ").trim().slice(0,60);
-  if(!name) return "invalid";
-  var key=normName(name);
-  for(var i=0;i<state.entries.length;i++) if(state.entries[i].key===key) return "dup";
-  state.entries.push({name:name,key:key,color:normColor(color||""),at:new Date().toISOString(),src:src||"page"});
-  if(state.entries.length>=GOAL) draw();
-  return "added";
-}
-
 function swatch(el,c){
   var ok=false;try{ok=c&&window.CSS&&CSS.supports("color",c)}catch(e){}
   if(ok) el.style.background=c; else el.style.background="linear-gradient(135deg,#7848b4,#bee63c)";
 }
-function showMsg(id,cls,text){var m=$(id);m.className="msg show "+cls;m.textContent=text}
+function showMsg(id,cls,text){var m=$(id);m.className="msg show "+cls;m.textContent=text;
+  try{if(document.activeElement&&document.activeElement.blur&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))document.activeElement.blur()}catch(e){}
+  try{setTimeout(function(){m.scrollIntoView({block:"nearest",behavior:"smooth"})},60)}catch(e){}}
+function fmtTime(iso){
+  var d=new Date(iso); if(isNaN(d.getTime())) return "";
+  var now=new Date(), same=d.toDateString()===now.toDateString();
+  try{return d.toLocaleString([], same?{hour:"numeric",minute:"2-digit"}:{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return d.toString()}
+}
 
 var CHIPS=["red","yellow","blue","purple","whatever you love"];
 function buildChips(){
@@ -234,43 +205,59 @@ function syncChips(){
   for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed",String(bs[i].dataset.c===v));
 }
 
+// ----- live count -----
+function getJSON(i){
+  var u=DATA_URLS[i]+(DATA_URLS[i].indexOf("?")<0?"?":"&")+"t="+Date.now();
+  return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()});
+}
+function clean(o){
+  if(!o||typeof o.count!=="number"||!isFinite(o.count)||o.count<0) throw new Error("bad data");
+  var w=(typeof o.winner==="string"&&o.winner)?o.winner.replace(/[\u0000-\u001f]/g," ").slice(0,40):null;
+  return {count:Math.min(GOAL,Math.floor(o.count)),status:o.status==="closed"?"closed":"open",winner:w,updated_at:typeof o.updated_at==="string"?o.updated_at:""};
+}
+function refresh(){
+  return getJSON(0).catch(function(){return getJSON(1)}).then(function(o){
+    data=clean(o);lastOk=Date.now();loadFailed=false;render();
+  }).catch(function(){loadFailed=true;render()});
+}
+
 function render(){
-  var n=state.entries.length, closed=!!state.winner;
-  $("count").textContent=n;
-  var pct=Math.min(100,Math.round(n/GOAL*100));
-  $("barfill").style.width=pct+"%";
-  $("bar").setAttribute("aria-valuenow",n);
-  $("status").textContent=closed?"Contest closed: 100 different people entered and the winner was drawn.":(n===0?"Contest is open. Be the first to enter!":(GOAL-n)+" more "+(GOAL-n===1?"person":"people")+" needed to close the contest and draw the winner.");
-  // tally
-  var counts={},order=[];
-  state.entries.forEach(function(e){if(!e.color)return;if(!(e.color in counts)){counts[e.color]=0;order.push(e.color)}counts[e.color]++});
-  if(state.pick&&state.pick.color){var pc=state.pick.color;if(!(pc in counts)){counts[pc]=0;order.push(pc)}counts[pc]++}
-  order.sort(function(a,b){return counts[b]-counts[a]||(a<b?-1:1)});
-  var ul=$("tally");ul.textContent="";
-  var max=order.length?counts[order[0]]:1;
-  order.forEach(function(c){
-    var li=document.createElement("li");
-    var d=document.createElement("span");d.className="dot";swatch(d,c);
-    var nm=document.createElement("span");nm.className="nm";nm.textContent=titleCase(c);
-    var ct=document.createElement("span");ct.className="ct";ct.textContent=counts[c];
-    var tb=document.createElement("span");tb.className="tb";var i=document.createElement("i");i.style.width=Math.round(counts[c]/max*100)+"%";tb.appendChild(i);
-    li.appendChild(d);li.appendChild(nm);li.appendChild(ct);li.appendChild(tb);ul.appendChild(li);
-  });
-  $("tallyEmpty").style.display=order.length?"none":"block";
-  // winner
+  var closed=!!(data&&data.status==="closed");
+  if(data){
+    var n=data.count;
+    $("count").textContent=n;
+    $("barfill").style.width=Math.min(100,Math.round(n/GOAL*100))+"%";
+    $("bar").setAttribute("aria-valuenow",n);
+    $("status").textContent=closed?"Contest closed: 100 different people entered and the winner was drawn.":(n===0?"Contest is open. Be the first to enter!":(GOAL-n)+" more "+(GOAL-n===1?"person":"people")+" needed to close the contest and draw the winner.");
+    var t=data.updated_at?fmtTime(data.updated_at):"";
+    $("updated").textContent=(t?"Updated "+t:"")+(loadFailed?(t?" ":"")+"(couldn't refresh just now)":"");
+  }else{
+    $("count").textContent="\u2013";
+    $("status").textContent=loadFailed?"We couldn't load the latest count right now. Please check back in a minute.":"Checking the latest count\u2026";
+    $("updated").textContent="";
+  }
   var wc=$("winnerCard");
-  if(state.winner){
-    var w=state.winner,dt=new Date(w.drawnAt);
-    $("wName").textContent=w.name;
-    $("wColor").textContent=w.color?("Favorite color: "+titleCase(w.color)):"";
-    $("wMeta").textContent="Drawn at random from "+w.pool+" unique entrants on "+dt.toLocaleString([], {dateStyle:"full",timeStyle:"long"})+" ("+w.drawnAt+").";
+  if(closed&&data.winner){
+    $("wName").textContent=data.winner;
+    $("wColor").textContent="";
+    $("wMeta").textContent="Drawn at random from the 100 different people who commented."+(data.updated_at?" Drawn "+fmtTime(data.updated_at)+".":"");
     wc.classList.add("show");
   }else wc.classList.remove("show");
-  // form lock
-  var dis=closed;
-  $("submit").disabled=dis;$("color").disabled=dis;
-  var cs=document.querySelectorAll(".chip");for(var k=0;k<cs.length;k++)cs[k].disabled=dis;
-  $("submit").textContent=dis?"Contest closed":"Add my color to the tally";
+  // tally: fun picks made on this device only (they are never counted as entries)
+  var ul=$("tally");ul.textContent="";
+  if(pick&&pick.color){
+    var li=document.createElement("li");
+    var d=document.createElement("span");d.className="dot";swatch(d,pick.color);
+    var nm=document.createElement("span");nm.className="nm";nm.textContent=titleCase(pick.color);
+    var ct=document.createElement("span");ct.className="ct";ct.textContent="1";
+    var tb=document.createElement("span");tb.className="tb";var i=document.createElement("i");i.style.width="100%";tb.appendChild(i);
+    li.appendChild(d);li.appendChild(nm);li.appendChild(ct);li.appendChild(tb);ul.appendChild(li);
+  }
+  $("tallyEmpty").style.display=pick&&pick.color?"none":"block";
+  // fun picker locks when the contest is closed
+  $("submit").disabled=closed;$("color").disabled=closed;
+  var cs=document.querySelectorAll(".chip");for(var k=0;k<cs.length;k++)cs[k].disabled=closed;
+  $("submit").textContent=closed?"Contest closed":"Add my color to the tally";
 }
 
 $("color").addEventListener("input",syncChips);
@@ -278,45 +265,14 @@ $("form").addEventListener("submit",function(ev){
   ev.preventDefault();
   var c=normColor($("color").value);
   if(!c){showMsg("formMsg","err","Pick a color chip or type your favorite color.");$("color").focus();return}
-  var had=!!state.pick;
-  state.pick={color:c,at:new Date().toISOString()};save();
+  var had=!!pick;
+  pick={color:c,at:new Date().toISOString()};savePick();
   showMsg("formMsg","ok",(had?"Updated! ":"Thanks! ")+titleCase(c)+" is in the fun tally. Remember: to enter the giveaway, comment your favorite color on our Facebook post.");
   $("color").value="";syncChips();render();
 });
-
-function splitLine(line){
-  var seps=[/\s+[-\u2013\u2014]\s+/,/\t/,/,/,/\s*\|\s*/,/:/];
-  for(var i=0;i<seps.length;i++){
-    var m=seps[i].exec(line);
-    if(m) return [line.slice(0,m.index),line.slice(m.index+m[0].length)];
-  }
-  return [line,""];
-}
-$("addPaste").addEventListener("click",function(){
-  var lines=$("paste").value.split(/\r?\n/), added=0,dup=0,ignored=0,bad=0,read=0,closedNow=false;
-  lines.forEach(function(raw){
-    var line=raw.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s+/,"").trim();
-    if(!line) return; read++;
-    var p=splitLine(line);
-    var r=addEntry(p[0],p[1],"pasted");
-    if(r==="added")added++;else if(r==="dup")dup++;else if(r==="closed")ignored++;else bad++;
-  });
-  save();
-  var t=read+" line"+(read===1?"":"s")+" read: "+added+" added, "+dup+" duplicate"+(dup===1?"":"s")+" skipped"+(bad?", "+bad+" unreadable":"")+(ignored?", "+ignored+" ignored (contest already closed at 100)":"")+". Now "+state.entries.length+" of "+GOAL+".";
-  if(state.winner) t+=" The drawing has run. See the winner at the top of the page.";
-  showMsg("adminMsg",read?"ok":"err",read?t:"Nothing to add. Paste a list first.");
-  if(added) $("paste").value="";
-  render();
-  if(state.winner) window.scrollTo(0,0);
-});
-$("reset").addEventListener("click",function(){
-  if(window.confirm("Reset the giveaway on this device? This erases all entries, tallies and the winner here. This cannot be undone.")){
-    state={entries:[],winner:null,pick:null};mem=null;try{localStorage.removeItem(KEY)}catch(e){}
-    showMsg("adminMsg","info","Reset. All entries on this device were cleared.");render();
-  }
-});
-window.addEventListener("storage",function(e){if(e.key===KEY){state=load();render()}});
-buildChips();render();
+buildChips();render();refresh();
+setInterval(refresh,REFRESH_MS);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&(!lastOk||Date.now()-lastOk>15000))refresh()});
 })();
 </script>
 </body>

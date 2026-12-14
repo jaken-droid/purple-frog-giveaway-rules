@@ -1,0 +1,63 @@
+name: Count giveaway comments
+
+# Reads the comments on the giveaway post, updates data/count.json, and commits only if the numbers changed.
+# Secrets used: FB_PAGE_TOKEN (repo secret). Variable used: FB_POST_ID (repo variable, format pageid_postid).
+# No pull_request trigger on purpose, so the token is never exposed to forks.
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # every 15 minutes, off the top of the hour (the busiest time)
+  workflow_dispatch:                # lets you press "Run workflow" by hand
+
+permissions:
+  contents: write                   # needed to commit data/count.json
+  pages: write                      # only used by the optional "nudge Pages" step at the end
+
+concurrency:
+  group: count-comments
+  cancel-in-progress: false
+
+jobs:
+  count:
+    # Waits quietly (skipped, no failure emails) until the FB_POST_ID repo variable is added.
+    if: ${{ vars.FB_POST_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Count unique commenters
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_POST_ID: ${{ vars.FB_POST_ID }}
+          GRAPH_VERSION: v27.0
+        run: node scripts/count-comments.mjs
+
+      - name: Commit only if the count changed
+        id: commit
+        run: |
+          if git diff --quiet -- data/count.json; then
+            echo "Nothing changed, no commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/count.json
+          git commit -m "Update giveaway count"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Safety net: ask GitHub Pages to rebuild right away, in case a push made with GITHUB_TOKEN does not start a Pages build.
+      # Harmless if it fails.
+      - name: Nudge GitHub Pages (optional)
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
